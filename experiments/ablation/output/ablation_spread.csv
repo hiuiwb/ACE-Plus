@@ -1,0 +1,5 @@
+config,mean,std,iqr,min,max,n_principals
+Full,0.9847,0.0772,0.0,0.0,1.0,833
+No Volume,0.9673,0.137,0.0,0.0,1.0,833
+No Duration,0.9857,0.0718,0.0,0.0,1.0,833
+No Breadth,0.9903,0.0595,0.0,0.0,1.0,833

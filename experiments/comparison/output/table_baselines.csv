@@ -1,0 +1,6 @@
+method,avg_score_all,avg_score_violators,n_principals,n_violators
+Binary,0.9313,0.0,844,58
+Count-Based,0.9737,0.6178,844,58
+Beta Reputation,0.6791,0.6767,844,58
+SMA (k=50),0.9826,0.749,844,58
+ACE (default),0.9832,0.7559,844,58

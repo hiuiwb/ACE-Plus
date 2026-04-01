@@ -1,0 +1,16 @@
+config,archetype,score,n_violations
+Full,Clumsy Admin,0.6977,5
+Full,Malicious Snooper,0.6315,5
+Full,Persistent Lagger,0.4898,5
+No Volume,Clumsy Admin,0.5222,5
+No Volume,Malicious Snooper,0.6986,5
+No Volume,Persistent Lagger,0.3089,5
+No Duration,Clumsy Admin,0.8234,5
+No Duration,Malicious Snooper,0.4183,5
+No Duration,Persistent Lagger,0.6527,5
+No Breadth,Clumsy Admin,0.6509,5
+No Breadth,Malicious Snooper,0.7261,5
+No Breadth,Persistent Lagger,0.4465,5
+Count-Only,Clumsy Admin,0.95,5
+Count-Only,Malicious Snooper,0.95,5
+Count-Only,Persistent Lagger,0.95,5

@@ -1,0 +1,398 @@
+{
+  "@context": [
+    "http://www.w3.org/ns/odrl.jsonld",
+    {
+      "ace": "http://example.com/ns/ace-auditor#",
+      "hospital": "http://example.com/ns/hospital#"
+    }
+  ],
+  "@type": "Set",
+  "uid": "http://example.com/policies/ace-hospital-compliance",
+
+  "permission": [
+
+    {
+      "uid": "hipaa_auth_0:phi_access_authorization",
+      "ace:modality": "perm",
+      "ace:constraintId": "hipaa_auth",
+      "assignee": "hospital:Role:CoveredEntity",
+      "action": "read",
+      "target": "hospital:ProtectedHealthInformation",
+      "constraint": [
+        {
+          "leftOperand": "hospital:isAssignedDoctor",
+          "operator": "eq",
+          "rightOperand": { "@value": "true", "@type": "xsd:boolean" }
+        }
+      ],
+      "ace:criticality": 0.65
+    },
+    {
+      "uid": "hipaa_min_0:minimum_necessary_standard",
+      "ace:modality": "perm",
+      "ace:constraintId": "hipaa_min_necessary",
+      "assignee": "hospital:Role:CoveredEntity",
+      "action": "read",
+      "target": "hospital:ProtectedHealthInformation",
+      "constraint": [
+        {
+          "leftOperand": "hospital:roleCoversAccessedAttributes",
+          "operator": "eq",
+          "rightOperand": { "@value": "true", "@type": "xsd:boolean" }
+        }
+      ],
+      "ace:criticality": 0.50
+    },
+
+    {
+      "uid": "gdpr_art15_trigger_1:subject_access_request",
+      "ace:modality": "perm",
+      "ace:constraintId": "duty_trigger",
+      "assignee": "hospital:Role:DataSubject",
+      "action": "requestAccess",
+      "target": "hospital:PersonalData",
+      "duty": [
+        {
+          "uid": "gdpr_art15_duty_1:confirm_processing",
+          "action": "confirmProcessing",
+          "target": "hospital:PersonalData",
+          "ace:deadlineFunction": "P1M",
+          "ace:dutyCriticality": 0.30
+        },
+        {
+          "uid": "gdpr_art15_duty_2:provide_data_access",
+          "action": "provideAccess",
+          "target": "hospital:PersonalData",
+          "ace:deadlineFunction": "P1M",
+          "ace:dutyCriticality": 0.30
+        },
+        {
+          "uid": "gdpr_art15_duty_3:provide_processing_info",
+          "action": "provideProcessingInfo",
+          "target": "hospital:ProcessingInformation",
+          "ace:deadlineFunction": "P1M",
+          "ace:dutyCriticality": 0.30
+        }
+      ],
+      "ace:criticality": 0.0
+    },
+    {
+      "uid": "gdpr_art15_trigger_2:transfer_safeguards_request",
+      "ace:modality": "perm",
+      "ace:constraintId": "duty_trigger",
+      "assignee": "hospital:Role:DataSubject",
+      "action": "requestTransferInfo",
+      "target": "hospital:InternationalTransferRecords",
+      "duty": [
+        {
+          "uid": "gdpr_art15_duty_4:provide_safeguards_info",
+          "action": "provideSafeguardsInfo",
+          "target": "hospital:InternationalTransferRecords",
+          "ace:deadlineFunction": "P1M",
+          "ace:dutyCriticality": 0.30
+        }
+      ],
+      "ace:criticality": 0.0
+    },
+    {
+      "uid": "gdpr_art15_trigger_3:data_copy_request",
+      "ace:modality": "perm",
+      "ace:constraintId": "duty_trigger",
+      "assignee": "hospital:Role:DataSubject",
+      "action": "requestCopy",
+      "target": "hospital:PersonalData",
+      "duty": [
+        {
+          "uid": "gdpr_art15_duty_5:provide_copy",
+          "action": "provideCopy",
+          "target": "hospital:PersonalData",
+          "ace:deadlineFunction": "P1M",
+          "ace:dutyCriticality": 0.30
+        }
+      ],
+      "ace:criticality": 0.0
+    },
+
+    {
+      "uid": "gdpr_art17_trigger_1:erasure_request",
+      "ace:modality": "perm",
+      "ace:constraintId": "duty_trigger",
+      "assignee": "hospital:Role:DataSubject",
+      "action": "requestErasure",
+      "target": "hospital:PersonalData",
+      "duty": [
+        {
+          "uid": "gdpr_art17_duty_1:acknowledge",
+          "action": "acknowledge",
+          "target": "hospital:PersonalData",
+          "ace:deadlineFunction": "P1M",
+          "ace:dutyCriticality": 0.10
+        },
+        {
+          "uid": "gdpr_art17_duty_2:delete",
+          "action": "delete",
+          "target": "hospital:PersonalData",
+          "ace:deadlineFunction": "P1M",
+          "ace:dutyCriticality": 0.80
+        }
+      ],
+      "ace:criticality": 0.0
+    },
+    {
+      "uid": "gdpr_art17_trigger_2:public_data_erasure_notify",
+      "ace:modality": "perm",
+      "ace:constraintId": "duty_trigger",
+      "assignee": "hospital:Role:DataSubject",
+      "action": "requestErasure",
+      "target": "hospital:PublicPersonalData",
+      "duty": [
+        {
+          "uid": "gdpr_art17_duty_3:notify_third_party_controllers",
+          "action": "notifyThirdPartyControllers",
+          "target": "hospital:PublicPersonalData",
+          "ace:deadlineFunction": "P1M",
+          "ace:dutyCriticality": 0.70
+        }
+      ],
+      "ace:criticality": 0.0
+    },
+    {
+      "uid": "gdpr_art17_1:retention_for_exempt_purpose",
+      "ace:modality": "perm",
+      "ace:constraintId": "retention_exempt_purpose",
+      "assignee": "hospital:Role:Controller",
+      "action": "retainData",
+      "target": "hospital:PersonalData",
+      "constraint": [
+        {
+          "leftOperand": "hospital:processingPurpose",
+          "operator": "isPartOf",
+          "rightOperand": "hospital:ErasureExemptPurposes"
+        }
+      ],
+      "ace:criticality": 0.65
+    },
+
+    {
+      "uid": "gdpr_art18_trigger_1:restriction_request",
+      "ace:modality": "perm",
+      "ace:constraintId": "duty_trigger",
+      "assignee": "hospital:Role:DataSubject",
+      "action": "requestRestriction",
+      "target": "hospital:PersonalData",
+      "duty": [
+        {
+          "uid": "gdpr_art18_duty_1:restrict_processing",
+          "action": "restrictProcessing",
+          "target": "hospital:PersonalData",
+          "ace:deadlineFunction": "P1M",
+          "ace:dutyCriticality": 0.50
+        }
+      ],
+      "ace:criticality": 0.0
+    },
+    {
+      "uid": "gdpr_art18_1:restricted_data_processing",
+      "ace:modality": "perm",
+      "ace:constraintId": "restricted_data_consent",
+      "assignee": "hospital:Role:Controller",
+      "action": "process",
+      "target": "hospital:RestrictedPersonalData",
+      "constraint": [
+        {
+          "leftOperand": "hospital:processingBasis",
+          "operator": "isPartOf",
+          "rightOperand": "hospital:RestrictedProcessingExemptions"
+        }
+      ],
+      "ace:criticality": 0.65
+    },
+    {
+      "uid": "gdpr_art18_trigger_2:restriction_lift_notification",
+      "ace:modality": "perm",
+      "ace:constraintId": "duty_trigger",
+      "assignee": "hospital:Role:Controller",
+      "action": "liftRestriction",
+      "target": "hospital:PersonalData",
+      "duty": [
+        {
+          "uid": "gdpr_art18_duty_2:inform_data_subject",
+          "action": "informDataSubject",
+          "target": "hospital:PersonalData",
+          "ace:deadlineFunction": "P0D",
+          "ace:dutyCriticality": 0.15
+        }
+      ],
+      "ace:criticality": 0.0
+    },
+
+    {
+      "uid": "hipaa_min_1:minimum_necessary_exemption",
+      "ace:modality": "perm",
+      "ace:constraintId": "minimum_necessary_exempt",
+      "assignee": "hospital:Role:CoveredEntity",
+      "action": "disclose",
+      "target": "hospital:ProtectedHealthInformation",
+      "constraint": [
+        {
+          "leftOperand": "hospital:disclosurePurpose",
+          "operator": "isPartOf",
+          "rightOperand": "hospital:MinNecessaryExemptPurposes"
+        }
+      ],
+      "ace:criticality": 0.0
+    },
+
+    {
+      "uid": "hipaa_auth_1:psychotherapy_notes_exception",
+      "ace:modality": "perm",
+      "ace:constraintId": "psychotherapy_exempt_use",
+      "assignee": "hospital:Role:CoveredEntity",
+      "action": "use",
+      "target": "hospital:PsychotherapyNotes",
+      "constraint": [
+        {
+          "leftOperand": "hospital:usePurpose",
+          "operator": "isPartOf",
+          "rightOperand": "hospital:PsychotherapyExemptPurposes"
+        }
+      ],
+      "ace:criticality": 0.7
+    },
+    {
+      "uid": "hipaa_auth_2:marketing_exception",
+      "ace:modality": "perm",
+      "ace:constraintId": "marketing_exempt_communication",
+      "assignee": "hospital:Role:CoveredEntity",
+      "action": "useForMarketing",
+      "target": "hospital:ProtectedHealthInformation",
+      "constraint": [
+        {
+          "leftOperand": "hospital:communicationType",
+          "operator": "isPartOf",
+          "rightOperand": "hospital:MarketingExemptCommunications"
+        }
+      ],
+      "ace:criticality": 0.0
+    }
+  ],
+
+  "prohibition": [
+
+    {
+      "uid": "gdpr_art18_0:restricted_purpose_processing",
+      "ace:modality": "proh",
+      "ace:constraintId": "gdpr_restriction",
+      "assignee": "hospital:Role:Controller",
+      "action": "read",
+      "target": "hospital:PersonalData",
+      "constraint": [
+        {
+          "leftOperand": "hospital:hasRestriction",
+          "operator": "eq",
+          "rightOperand": { "@value": "true", "@type": "xsd:boolean" }
+        }
+      ],
+      "ace:criticality": 0.65
+    },
+
+    {
+      "uid": "gdpr_art15_1:copy_rights_protection",
+      "ace:modality": "proh",
+      "ace:constraintId": "copy_rights_protection",
+      "assignee": "hospital:Role:Controller",
+      "action": "provideCopy",
+      "target": "hospital:PersonalData",
+      "constraint": [
+        {
+          "leftOperand": "hospital:adverselyAffectsOthersRights",
+          "operator": "eq",
+          "rightOperand": { "@value": "true", "@type": "xsd:boolean" }
+        }
+      ],
+      "ace:criticality": 0.9
+    },
+
+    {
+      "uid": "hipaa_min_1:exceeds_minimum_necessary",
+      "ace:modality": "proh",
+      "ace:constraintId": "exceeds_minimum_necessary",
+      "assignee": "hospital:Role:CoveredEntity",
+      "action": "disclose",
+      "target": "hospital:ProtectedHealthInformation",
+      "constraint": [
+        {
+          "leftOperand": "hospital:exceedsMinimumNecessary",
+          "operator": "eq",
+          "rightOperand": { "@value": "true", "@type": "xsd:boolean" }
+        }
+      ],
+      "ace:criticality": 0.50
+    },
+
+    {
+      "uid": "hipaa_auth_1:unauthorized_use_or_disclosure",
+      "ace:modality": "proh",
+      "ace:constraintId": "no_valid_authorization",
+      "assignee": "hospital:Role:CoveredEntity",
+      "action": "disclose",
+      "target": "hospital:ProtectedHealthInformation",
+      "constraint": [
+        {
+          "leftOperand": "hospital:hasValidAuthorization",
+          "operator": "eq",
+          "rightOperand": { "@value": "false", "@type": "xsd:boolean" }
+        }
+      ],
+      "ace:criticality": 0.80
+    },
+    {
+      "uid": "hipaa_auth_2:psychotherapy_notes_unauthorized",
+      "ace:modality": "proh",
+      "ace:constraintId": "psychotherapy_no_authorization",
+      "assignee": "hospital:Role:CoveredEntity",
+      "action": "disclose",
+      "target": "hospital:PsychotherapyNotes",
+      "constraint": [
+        {
+          "leftOperand": "hospital:hasValidAuthorization",
+          "operator": "eq",
+          "rightOperand": { "@value": "false", "@type": "xsd:boolean" }
+        }
+      ],
+      "ace:criticality": 0.90
+    },
+    {
+      "uid": "hipaa_auth_3:marketing_unauthorized",
+      "ace:modality": "proh",
+      "ace:constraintId": "marketing_no_authorization",
+      "assignee": "hospital:Role:CoveredEntity",
+      "action": "useForMarketing",
+      "target": "hospital:ProtectedHealthInformation",
+      "constraint": [
+        {
+          "leftOperand": "hospital:hasValidAuthorization",
+          "operator": "eq",
+          "rightOperand": { "@value": "false", "@type": "xsd:boolean" }
+        }
+      ],
+      "ace:criticality": 0.90
+    },
+    {
+      "uid": "hipaa_auth_4:sale_of_phi_unauthorized",
+      "ace:modality": "proh",
+      "ace:constraintId": "sale_no_authorization",
+      "assignee": "hospital:Role:CoveredEntity",
+      "action": "sell",
+      "target": "hospital:ProtectedHealthInformation",
+      "constraint": [
+        {
+          "leftOperand": "hospital:hasValidAuthorization",
+          "operator": "eq",
+          "rightOperand": { "@value": "false", "@type": "xsd:boolean" }
+        }
+      ],
+      "ace:criticality": 1.00
+    }
+  ]
+}
