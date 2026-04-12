@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Composite plot: monthly rule violations (stacked bars per principal) and compliance trends (line plot)."""
+"""
+Monthly compliance trends: score lines + violation bars.
+Style matches other experiment plots.
+"""
 import os
 import sys
 import json
@@ -7,12 +10,12 @@ from datetime import datetime, timedelta
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib as mpl
 import matplotlib.pyplot as plt
+import seaborn as sns
 import numpy as np
 import pandas as pd
 
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, PROJECT_ROOT)
 
 from models.event import SystemEvent
@@ -21,23 +24,23 @@ from policy.parser import load_policy
 from auditing.auditor import ComplianceAuditor
 from scoring.scorer import ComplianceScorer, ScoringConfig
 
-# ── Visual defaults (matching user style) ────────────────────────────────
-FONT_SIZE = 15
-mpl.rcParams['font.size'] = FONT_SIZE
-mpl.rcParams['axes.titlesize'] = FONT_SIZE
-mpl.rcParams['axes.labelsize'] = FONT_SIZE
-mpl.rcParams['xtick.labelsize'] = FONT_SIZE
-mpl.rcParams['ytick.labelsize'] = FONT_SIZE
-mpl.rcParams['legend.fontsize'] = FONT_SIZE
-mpl.rcParams['font.weight'] = 'bold'
-mpl.rcParams['axes.titleweight'] = 'bold'
+# ── Unified style ────────────────────────────────────────────────────────
+sns.set_theme(style="white", font="serif", font_scale=1.2,
+              rc={"figure.dpi": 150,
+                  "axes.edgecolor": "black",
+                  "axes.linewidth": 1.25,
+                  "axes.grid": True,
+                  "grid.color": "lightgray",
+                  "grid.linestyle": "--",
+                  "font.weight": "bold",
+                  "axes.labelweight": "bold"})
+
+LABEL_FONT_SIZE = 15
+LEGEND_FONT_PROP = {'weight': 'bold', 'size': 11}
 
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 os.makedirs(OUT_DIR, exist_ok=True)
-OUT_FILE = os.path.join(OUT_DIR, 'monthly_combined.pdf')
 
-
-# ── Helpers ──────────────────────────────────────────────────────────────
 
 def load_events(csv_path: str) -> list[SystemEvent]:
     df = pd.read_csv(csv_path)
@@ -52,11 +55,8 @@ def load_events(csv_path: str) -> list[SystemEvent]:
     return events
 
 
-# ── Main ─────────────────────────────────────────────────────────────────
-
 def main():
-    # ── Load & audit ─────────────────────────────────────────────────
-    kb_path      = os.path.join(PROJECT_ROOT, "kb",  "data", "knowledge_base.csv")
+    kb_path      = os.path.join(PROJECT_ROOT, "kb", "data", "knowledge_base.csv")
     policy_path  = os.path.join(PROJECT_ROOT, "policy", "policy.json")
     staff_path   = os.path.join(PROJECT_ROOT, "log", "data", "staff_events.csv")
     request_path = os.path.join(PROJECT_ROOT, "log", "data", "request_events.csv")
@@ -74,36 +74,31 @@ def main():
     violations = auditor.audit_log(all_events)
     print(f"  {len(violations):,} violations detected")
 
-    # ── Select 6 principals: 1 billing clerk + 5 doctors ────────────
+    # ── Select principals: 1 billing clerk + 5 doctors ───────────────
     principals = ["bclerk_0", "doc_0", "doc_1", "doc_2", "doc_3", "doc_4"]
 
-    colors = mpl.cm.tab20.colors
-    color_map = {p: colors[i % len(colors)] for i, p in enumerate(principals)}
+    colors_tab = sns.color_palette("tab10", len(principals))
+    color_map = {p: colors_tab[i] for i, p in enumerate(principals)}
 
-    # ── Build violation records for selected principals ──────────────
+    # ── Build violation records ──────────────────────────────────────
     viol_records = []
     for v in violations:
         if v.principal in principals:
             viol_records.append({
-                "year":      v.timestamp.year,
-                "month":     v.timestamp.month,
-                "vtype":     v.vtype,
-                "principal": v.principal,
+                "year": v.timestamp.year, "month": v.timestamp.month,
+                "vtype": v.vtype, "principal": v.principal,
             })
 
     viol_df  = pd.DataFrame(viol_records)
     grouped  = (viol_df.groupby(["year", "month", "vtype", "principal"])
                 .size().reset_index(name="count"))
 
-    # Month range: cover the full span of ALL violations so score lines
-    # show decay even in months where the selected principals had none
     all_ym = {(v.timestamp.year, v.timestamp.month) for v in violations}
     months_sorted = sorted(all_ym)
     n_months      = len(months_sorted)
-
     rule_order = sorted(viol_df["vtype"].unique()) if not viol_df.empty else []
 
-    # ── Compute monthly compliance scores ────────────────────────────
+    # ── Compute monthly compliance scores (incremental) ──────────────
     print("Computing monthly scores ...")
     cfg    = ScoringConfig()
     scorer = ComplianceScorer(cfg, kb)
@@ -131,14 +126,14 @@ def main():
     df_c = pd.DataFrame(score_rows)
     df_c.to_csv(os.path.join(OUT_DIR, "monthly_compliance_scores.csv"), index=False)
 
-    # ── Create combined plot ─────────────────────────────────────────
+    # ── Combined plot ────────────────────────────────────────────────
     print("Generating plot ...")
-    fig_width = max(16, n_months * 1.6)
-    fig, ax_line = plt.subplots(figsize=(fig_width, 4))
+    fig_width = max(14, n_months * 1.4)
+    fig, ax_line = plt.subplots(figsize=(fig_width, 4.5))
 
     month_centers = np.arange(n_months)
 
-    # ── Primary axis: compliance score trend lines ───────────────────
+    # Score trend lines
     for p in principals:
         sub = df_c[df_c["principal"] == p]
         scores = []
@@ -146,16 +141,16 @@ def main():
             r = sub[(sub["year"] == yy) & (sub["month"] == mm)]
             scores.append(r["score"].iloc[0] if not r.empty else float("nan"))
         ax_line.plot(month_centers, scores, marker="o", label=p,
-                     color=color_map[p], linewidth=2.5, markersize=8)
+                     color=color_map[p], linewidth=2.2, markersize=6)
 
     ax_line.set_xlim(-0.5, n_months - 0.5)
     ax_line.set_xticks(month_centers)
-    ax_line.set_xticklabels([f"{y}-{m:02d}" for y, m in months_sorted], rotation=0)
-    ax_line.set_ylabel("Compliance score", fontsize=FONT_SIZE, fontweight="bold")
+    ax_line.set_xticklabels([f"{y}-{m:02d}" for y, m in months_sorted],
+                            fontsize=LABEL_FONT_SIZE - 2, fontweight="bold")
+    ax_line.set_ylabel("Compliance Score", fontsize=LABEL_FONT_SIZE, fontweight="bold")
     ax_line.set_ylim(-0.05, 1.05)
-    ax_line.grid(True, linestyle="--", alpha=0.5)
 
-    # ── Secondary axis: stacked violation bars ───────────────────────
+    # Violation bars (secondary axis)
     ax2 = ax_line.twinx()
     month_sums = grouped.groupby(["year", "month"])["count"].sum().to_dict()
     counts = [int(month_sums.get((yy, mm), 0)) for yy, mm in months_sorted]
@@ -177,33 +172,25 @@ def main():
                 if val > 0:
                     ax2.bar(x, val, bottom=bottoms,
                             width=(group_width / max(1, n_r)) * 0.9,
-                            color=color_map[p], edgecolor="black", linewidth=0.6)
+                            color=color_map[p], edgecolor="black", linewidth=0.4)
                     bottoms += val
-            if bottoms > 0:
-                ax2.text(x, bottoms + max(1, bottoms * 0.02), str(int(bottoms)),
-                         ha="center", va="bottom", fontsize=12, fontweight="bold")
 
-    ax2.set_ylabel("Violation counts", fontsize=FONT_SIZE, fontweight="bold")
+    ax2.set_ylabel("Violation Counts", fontsize=LABEL_FONT_SIZE, fontweight="bold")
     ax2.set_ylim(0, max(1, int(max(counts) * 1.15) if counts else 1))
 
-    # Bold tick labels
-    for lbl in ax_line.get_yticklabels():
-        lbl.set_fontsize(FONT_SIZE)
-        lbl.set_fontweight("bold")
-    for lbl in ax2.get_yticklabels():
-        lbl.set_fontsize(FONT_SIZE)
-        lbl.set_fontweight("bold")
+    plt.setp(ax_line.get_yticklabels(), fontsize=LABEL_FONT_SIZE - 2, fontweight="bold")
+    plt.setp(ax2.get_yticklabels(), fontsize=LABEL_FONT_SIZE - 2, fontweight="bold")
 
-    # Single legend (shared for lines and bars)
     handles = [plt.Rectangle((0, 0), 1, 1, color=color_map[p]) for p in principals]
-    ax_line.legend(handles, principals, title="Principal", loc="upper center",
+    ax_line.legend(handles, principals, loc="upper center",
                    bbox_to_anchor=(0.5, 0.95), ncol=len(principals),
-                   frameon=False, fontsize=FONT_SIZE)
+                   frameon=False, prop=LEGEND_FONT_PROP)
 
-    plt.tight_layout()
-    plt.savefig(OUT_FILE, dpi=150, bbox_inches="tight")
-    plt.close()
-    print(f"Wrote {OUT_FILE}")
+    fig.tight_layout()
+    out_path = os.path.join(OUT_DIR, "monthly_combined.pdf")
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved: {out_path}")
 
 
 if __name__ == "__main__":

@@ -26,8 +26,8 @@ sns.set_theme(style="white", font="serif", font_scale=1.2,
                   "font.weight": "bold",
                   "axes.labelweight": "bold"})
 
-LABEL_FONT_SIZE = 15
-LEGEND_FONT_PROP = {'weight': 'bold', 'size': 13}
+LABEL_FONT_SIZE = 25
+LEGEND_FONT_PROP = {'weight': 'bold', 'size': 25}
 
 NAME_MAP = {
     "Clumsy Admin": "Repetitive",
@@ -48,7 +48,7 @@ PARAM_STYLES = [
 def _setup_ax(ax):
     ax.set_ylim(-0.05, 1.05)
     ax.set_yticks(np.arange(0.0, 1.1, 0.2))
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b '%y"))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%b"))
     ax.xaxis.set_major_locator(mdates.MonthLocator(interval=2))
     plt.setp(ax.get_xticklabels(), rotation=0, ha="center",
              fontsize=LABEL_FONT_SIZE - 2, fontweight="bold")
@@ -63,7 +63,7 @@ def _plot_sweep(csv_file, param_col, param_values, param_fmt, fig_prefix, subtit
 
     # Individual panels
     for pat_name in PATTERN_LIST:
-        fig, ax = plt.subplots(figsize=(6, 4))
+        fig, ax = plt.subplots(figsize=(7, 5))
         for i, val in enumerate(param_values):
             sub = df[(df[param_col] == val) & (df["pattern"] == pat_name)]
             style = PARAM_STYLES[i]
@@ -74,6 +74,7 @@ def _plot_sweep(csv_file, param_col, param_values, param_fmt, fig_prefix, subtit
                     markevery=3, alpha=0.9,
                     label=param_fmt(val))
 
+        ax.set_title(pat_name, fontweight="bold", fontsize=30)
         ax.set_xlabel("Timeline", fontweight="bold", fontsize=LABEL_FONT_SIZE, labelpad=8)
         ax.set_ylabel("Compliance Score", fontweight="bold", fontsize=LABEL_FONT_SIZE, labelpad=8)
         _setup_ax(ax)
