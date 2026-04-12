@@ -248,7 +248,8 @@ def main():
               framealpha=0.7, prop=LEGEND_FONT_PROP)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "score_timeline.pdf"), bbox_inches="tight")
-    print(f"  Saved: score_timeline.pdf")
+    fig.savefig(os.path.join(OUT_DIR, "score_timeline.png"), bbox_inches="tight")
+    print(f"  Saved: score_timeline.pdf/png")
     plt.close(fig)
 
     # ── Figure B: Per-Rule Violation Bars ─────────────────────────────
@@ -293,7 +294,8 @@ def main():
               title="Policy Rules", title_fontproperties={'weight': 'bold', 'size': LABEL_FONT_SIZE - 2})
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "violation_bars.pdf"), bbox_inches="tight")
-    print(f"  Saved: violation_bars.pdf")
+    fig.savefig(os.path.join(OUT_DIR, "violation_bars.png"), bbox_inches="tight")
+    print(f"  Saved: violation_bars.pdf/png")
     plt.close(fig)
 
     # ════════════════════════════════════════════════════════════════
